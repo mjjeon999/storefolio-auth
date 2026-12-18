@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-fYswnLqvZ3+ub3tx6TtKAqCwOswL4fESBJRyD8UAyks='; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>나만의매장투자 이메일 인증</title>
+<style>
+  :root { --navy: #17324D; --bg: #F7F9FC; --green: #1E8E5A; --amber: #B7791F; --red: #C0392B; --sub: #5B6B7B; --line: #E3E8EF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: var(--bg); color: var(--navy); padding: 24px 20px;
+         font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  .card { width: 100%; max-width: 420px; background: #fff; border: 1px solid var(--line); border-radius: 16px;
+          padding: 36px 24px 32px; box-shadow: 0 4px 24px rgba(23, 50, 77, 0.06); text-align: center; }
+  .app { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--navy);
+         border-radius: 999px; padding: 6px 14px; margin-bottom: 28px; }
+  .icon { display: block; width: 72px; height: 72px; margin: 0 auto 20px; }
+  h1 { font-size: 21px; line-height: 1.45; margin: 0 0 12px; word-break: keep-all; }
+  p { font-size: 15px; line-height: 1.65; color: var(--sub); margin: 0; word-break: keep-all; }
+  .foot { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; }
+  .state { display: none; }
+  body:not([data-state]) #neutral,
+  body[data-state="neutral"] #neutral, body[data-state="success"] #success,
+  body[data-state="expired"] #expired, body[data-state="failure"] #failure,
+  body[data-state="recovery"] #recovery { display: block; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="app">나만의매장투자</div>
+
+  <section class="state" id="success">
+    <svg class="icon" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#1E8E5A"/><path d="M21 37l10 10 20-22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>이메일 인증이 완료되었습니다.</h1>
+    <p>나만의매장투자 앱으로 돌아가 로그인해 주세요.</p>
+    <p class="foot">이제 이 페이지를 닫으셔도 됩니다.</p>
+  </section>
+
+  <section class="state" id="expired">
+    <svg class="icon" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#B7791F"/><circle cx="36" cy="36" r="18" fill="none" stroke="#fff" stroke-width="5"/><path d="M36 26v11l7 5" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>인증 링크가 만료되었습니다.</h1>
+    <p>인증 링크는 한 번만 사용할 수 있고, 일정 시간이 지나면 만료됩니다. 앱에서 인증 이메일을 다시 요청해 주세요.</p>
+  </section>
+
+  <section class="state" id="failure">
+    <svg class="icon" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#C0392B"/><path d="M25 25l22 22M47 25L25 47" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
+    <h1>이메일 인증에 실패했습니다.</h1>
+    <p>인증 링크가 만료되었거나 유효하지 않습니다. 앱에서 인증 이메일을 다시 요청해 주세요.</p>
+  </section>
+
+  <section class="state" id="recovery">
+    <h1>비밀번호 재설정은 앱에서 진행해 주세요.</h1>
+    <p>앱의 비밀번호 찾기 화면에서 이메일로 받은 6자리 인증번호를 입력해 주세요.</p>
+  </section>
+
+  <section class="state" id="neutral">
+    <h1>이메일 인증 안내 페이지입니다.</h1>
+    <p>인증 메일의 버튼을 눌러 열어 주세요. 이 페이지에 직접 접속한 경우에는 인증 결과를 확인할 수 없습니다.</p>
+  </section>
+</main>
+<script>
+(function () {
+  // Reads only what Supabase Auth appended to this address, picks a screen,
+  // then erases every parameter. Nothing is displayed, stored, logged or sent.
+  var query = new URLSearchParams(window.location.search);
+  var hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  function has(key) { return query.has(key) || hash.has(key); }
+  function value(key) { return query.get(key) || hash.get(key) || ''; }
+  var uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  var state = 'neutral';
+  if (has('error') || has('error_code') || has('error_description')) {
+    state = value('error_code') === 'otp_expired' ? 'expired' : 'failure';
+  } else if (value('type') === 'recovery') {
+    state = 'recovery';
+  } else if (uuid.test(query.get('code') || '')) {
+    // PKCE: Supabase issues this one-time code only after it has confirmed the email.
+    state = 'success';
+  } else if (hash.get('access_token') && hash.get('type') === 'signup') {
+    // Implicit flow: tokens arrive only after a successful confirmation.
+    state = 'success';
+  }
+
+  if (window.location.search || window.location.hash) {
+    window.history.replaceState(null, '', window.location.pathname);
+  }
+  query = null;
+  hash = null;
+  document.body.setAttribute('data-state', state);
+})();
+</script>
+</body>
+</html>
